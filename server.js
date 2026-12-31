@@ -3,17 +3,31 @@ const app = express();
 app.use(express.json());
 app.use(express.static("public"));   // serves your web page
 
+const allowed = (process.env.ALLOWED_HOSTS || "localhost:3000").split(",");
+
+function isAllowed(address) {
+  try {
+    return allowed.includes(new URL(address).host);
+  } catch {
+    return false;                    // not a real web address
+  }
+}
+
 async function getBalance(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { redirect: "error" });
   const data = await response.json();
   return data.balance;
 }
 
 app.post("/run-test", async (req, res) => {
   const { webhookUrl, balanceUrl } = req.body;
+    if (!isAllowed(webhookUrl) || !isAllowed(balanceUrl)) {
+    return res.json({ result: "BLOCKED: this address is not allowed" });
+  }
   const event = { id: "evt_" + Date.now(), amount: 500 }; // new ID each test
   const message = {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(event),
   };
