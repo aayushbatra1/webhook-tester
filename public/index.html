@@ -1,0 +1,22 @@
+<h1>Webhook Tester</h1>
+<p>Webhook address:
+  <input id="webhook" size="40" value="http://localhost:3000/webhook"></p>
+<p>Balance address:
+  <input id="balance" size="40" value="http://localhost:3000/balance"></p>
+<button id="test">Test</button>
+<h2 id="result"></h2>
+
+<script>
+  document.getElementById("test").onclick = async () => {
+    const response = await fetch("/run-test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        webhookUrl: document.getElementById("webhook").value,
+        balanceUrl: document.getElementById("balance").value,
+      }),
+    });
+    const data = await response.json();
+    document.getElementById("result").textContent = data.result;
+  };
+</script>
